@@ -42,6 +42,7 @@ button{cursor:pointer}
 .next span,.next{font-weight:700;font-size:17px}
 .next:disabled{opacity:.5}
 #sync{font:500 12px var(--mono);color:var(--mut);letter-spacing:.06em}
+#gh{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}#gh input{background:var(--panel);border:1px solid var(--line);color:var(--ink);font:500 12px var(--mono);padding:7px 9px;min-width:220px}#gh a{color:var(--glow);font:500 12px var(--mono)}
 .wrap{max-width:1320px;margin:0 auto;padding:20px max(5vw,18px) 56px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:48px;align-items:start}
 nav{position:sticky;top:18px;display:grid;gap:2px;max-height:calc(100vh - 36px);overflow:auto;padding-right:4px}
 nav button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;text-align:left;border:0;background:none;padding:10px 12px 10px 10px;min-height:48px;border-left:2px solid transparent;color:var(--body)}
@@ -115,12 +116,12 @@ textarea:focus{border-color:var(--rust);outline:none}
     <div>
       <span class="kick">studio-hub &middot; homelab runbook</span>
       <h1>the build</h1>
-      <p class="lede">From the first Micro Center run to the AI layer, one step at a time. Tick steps off, keep notes, and ask Claude when you get stuck. Your progress saves to your Claude account.</p>
+      <p class="lede">From the first Micro Center run to the AI layer, one step at a time. Tick steps off, keep notes, and ask Claude when you get stuck. Your progress saves as you go.</p>
     </div>
     <div class="count"><b id="cnt">0</b><span id="cntl">of 0 steps done</span></div>
   </div>
   <div class="rail" id="rail"></div>
-  <div class="status"><button class="next" id="next">Next up</button><button class="btn sm" id="report">copy progress report</button><span id="repmsg" class="note"></span><span id="sync">Loading your progress…</span></div>
+  <div class="status"><button class="next" id="next">Next up</button><button class="btn sm" id="report">copy progress report</button><span id="repmsg" class="note"></span><span id="sync">Loading your progress…</span><span id="gh"></span></div>
 </header>
 <main class="wrap">
   <nav id="nav" aria-label="Phases"></nav>
@@ -142,7 +143,7 @@ const ALL=PH.flatMap(p=>p.steps.map((s,i)=>({id:s[0],t:s[1],d:s[2],c:s[3]||"",ta
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s);
 const use=n=>(window.claude&&typeof claude.use==="function")?claude.use(n).catch(()=>null):Promise.resolve(null);
-let prog={},cur=PH[0].id,db=null,ro=false,sampleOk=true;
+let prog={},cur=PH[0].id,db=null,ro=false,sampleOk=true,ghMode=false;
 const open=new Set(),chats={},timers={},writing={},again={};
 const LK="homelab-runbook-v1";
 try{prog=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){prog={}}
@@ -191,7 +192,7 @@ async function ask(id,q){
   paintChat(id);
 }
 async function save(id){
-  local();if(!db||ro){const s0=document.getElementById("sv-"+id);if(s0)s0.textContent=ro?"Read-only":"Saved on this device";return}
+  local();if(!db||ro){const s0=document.getElementById("sv-"+id);if(s0)s0.textContent=ro?"Read-only":ghMode&&ghTok()?"Saved, syncing to GitHub":"Saved on this device";if(ghMode)ghQueue(id);return}
   if(writing[id]){again[id]=true;return}
   writing[id]=true;const sv=document.getElementById("sv-"+id);if(sv)sv.textContent="Saving…";
   try{await db.doc("progress/"+id).set({done:!!P(id).done,notes:P(id).notes||"",updatedAt:new Date().toISOString()});const s2=document.getElementById("sv-"+id);if(s2)s2.textContent="Saved"}
@@ -210,16 +211,75 @@ document.addEventListener("click",async e=>{const a=e.target.closest("[data-open
   if(t.id==="report"){const txt="Homelab build progress ("+summary()+")\n\n"+PH.map(p=>p.name+"\n"+p.steps.map(s=>"["+(P(s[0]).done?"x":" ")+"] "+s[1]+((P(s[0]).notes||"").trim()?"\n    Notes: "+P(s[0]).notes.trim().replace(/\n/g,"\n    "):"")).join("\n")).join("\n\n");
     try{await navigator.clipboard.writeText(txt);$("#repmsg").textContent="Copied. Paste it into Claude for a full check-in."}catch(err){$("#repmsg").textContent="Copy was blocked by the browser."}}
 });
-document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.done;if(!id)return;prog[id]={...P(id),done:e.target.checked};render();renderPhase();save(id)});
-document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;prog[id]={...P(id),notes:e.target.value};const sv=document.getElementById("sv-"+id);if(sv)sv.textContent="Typing…";clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),900)});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.done;if(!id)return;prog[id]={...P(id),done:e.target.checked,u:Date.now()};render();renderPhase();save(id)});
+document.addEventListener("input",e=>{const id=e.target.dataset&&e.target.dataset.note;if(!id)return;prog[id]={...P(id),notes:e.target.value,u:Date.now()};const sv=document.getElementById("sv-"+id);if(sv)sv.textContent="Typing…";clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),900)});
 document.addEventListener("submit",e=>{const id=e.target.dataset&&e.target.dataset.form;if(!id)return;e.preventDefault();const i=document.getElementById("q-"+id);const q=i.value.trim();if(!q)return;i.value="";ask(id,q)});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(PH.some(p=>p.id===h)&&h!==cur)go(h,false)});
 $("#rules").innerHTML=RULES.map(r=>"<li>"+esc(r)+"</li>").join("");
 const h0=location.hash.slice(1);if(PH.some(p=>p.id===h0))cur=h0;
 render();renderPhase();
 use("sample").then(s=>{if(!s){sampleOk=false;renderPhase()}});
+
+const GH={repo:"sifphotos/homelab-runbook",file:"progress.json",tk:"homelab-gh-token",sha:null,timer:null,busy:false,again:false,changed:new Set()};
+GH.api="https://api.github.com/repos/"+GH.repo+"/contents/"+GH.file;
+const ghTok=()=>{try{return localStorage.getItem(GH.tk)||""}catch(e){return""}};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,""))));
+const ghMsg=t=>{$("#sync").textContent=t};
+function ghHead(){const h={"Accept":"application/vnd.github+json"};const t=ghTok();if(t)h.Authorization="Bearer "+t;return h}
+async function ghRead(){const r=await fetch(GH.api+"?ref=main&_="+Date.now(),{headers:ghHead(),cache:"no-store"});
+  if(r.status===404){GH.sha=null;return{}}if(!r.ok)throw new Error("read "+r.status);const j=await r.json();GH.sha=j.sha;
+  const o=JSON.parse(b64d(j.content)||"{}");return(o&&o.steps)||{}}
+function ghPull(remote){let ch=false;for(const[id,rv]of Object.entries(remote)){if(!ALL.some(s=>s.id===id))continue;const lv=prog[id];
+  if(!lv||(rv.u||0)>(lv.u||0)){const ta=document.getElementById("ta-"+id),typing=ta&&document.activeElement===ta;
+   prog[id]={done:!!rv.done,notes:typing&&lv?lv.notes:String(rv.notes||""),u:rv.u||0};if(ta&&!typing)ta.value=prog[id].notes;ch=true}}
+  if(ch){local();render();const fe=document.activeElement;if(!(fe&&fe.dataset&&(fe.dataset.note||(fe.id||"").startsWith("q-"))))renderPhase()}}
+function ghQueue(id){if(id)GH.changed.add(id);if(!ghTok()||!GH.changed.size)return;clearTimeout(GH.timer);GH.timer=setTimeout(ghFlush,2500)}
+async function ghFlush(){
+  if(GH.busy){GH.again=true;return}GH.busy=true;const ids=[...GH.changed];GH.changed.clear();ghMsg("Saving to GitHub…");
+  try{let ok=false;
+    for(let n=0;n<3&&!ok;n++){
+      const remote=await ghRead();ghPull(remote);
+      const merged={};for(const[id,v]of Object.entries(remote))if(ALL.some(s=>s.id===id))merged[id]=v;
+      for(const[id,v]of Object.entries(prog)){if(!ALL.some(s=>s.id===id))continue;const rv=merged[id];if(!rv||(v.u||0)>=(rv.u||0))merged[id]={done:!!v.done,notes:v.notes||"",u:v.u||0}}
+      const doneN=ALL.filter(s=>merged[s.id]&&merged[s.id].done).length;
+      const first=ALL.find(s=>s.id===ids[0]);const label=ids.length===1&&first?(P(first.id).done?"done: ":"edit: ")+first.t:ids.length+" steps updated";
+      const body={message:"progress: "+label+" ("+doneN+"/"+ALL.length+")",branch:"main",
+        content:b64e(JSON.stringify({updated:new Date().toISOString(),done:doneN,total:ALL.length,steps:merged},null,1)+"\n")};
+      if(GH.sha)body.sha=GH.sha;
+      const r=await fetch(GH.api,{method:"PUT",headers:{...ghHead(),"Content-Type":"application/json"},body:JSON.stringify(body)});
+      if(r.ok){const j=await r.json();GH.sha=j.content&&j.content.sha;ok=true;ghMsg("Saved to GitHub.");
+        ids.forEach(i=>{const e=document.getElementById("sv-"+i);if(e)e.textContent="Saved to GitHub"});break}
+      if(r.status===401||r.status===403){ghMsg("GitHub turned down the token. Connect again with a new one.");ok=true;break}
+      if(r.status!==409&&r.status!==422)throw new Error("write "+r.status)}
+    if(!ok)throw new Error("conflict")}
+  catch(e){ids.forEach(i=>GH.changed.add(i));ghMsg("Couldn't reach GitHub. Kept on this device; retrying shortly.");setTimeout(()=>ghQueue(),15000)}
+  GH.busy=false;if(GH.again){GH.again=false;ghQueue()}}
+function ghUI(form){const g=$("#gh");if(!g)return;
+  if(ghTok()){g.innerHTML='<button class="btn sm" id="ghout">disconnect github</button>';return}
+  g.innerHTML=form?'<input type="password" id="ghk" placeholder="paste github token" autocomplete="off" aria-label="GitHub token"><button class="btn sm" id="ghsave">save</button><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">make a token</a><span class="note" id="ghm"></span>'
+    :'<button class="btn sm" id="ghc">connect github to save</button>'}
+async function ghConnect(){const k=($("#ghk").value||"").trim(),m=$("#ghm");if(!k){m.textContent="Paste a token first.";return}
+  m.textContent="Checking…";
+  try{const r=await fetch("https://api.github.com/repos/"+GH.repo,{headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+k}});
+    if(!r.ok){m.textContent="That token can't see this repo.";return}const j=await r.json();
+    if(!(j.permissions&&j.permissions.push)){m.textContent="That token can read but not write. Give it Contents: read and write.";return}
+    try{localStorage.setItem(GH.tk,k)}catch(e){m.textContent="This browser won't store the token.";return}
+    ghUI();ghMsg("Connected to GitHub.");Object.keys(prog).forEach(id=>GH.changed.add(id));ghQueue()}
+  catch(e){m.textContent="Couldn't reach GitHub."}}
+document.addEventListener("click",e=>{const t=e.target.closest("#ghc,#ghsave,#ghout");if(!t)return;
+  if(t.id==="ghc"){ghUI(true);const i=$("#ghk");if(i)i.focus()}
+  if(t.id==="ghsave")ghConnect();
+  if(t.id==="ghout"){try{localStorage.removeItem(GH.tk)}catch(err){}ghUI();ghMsg("Disconnected. Changes stay on this device.")}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ghk"){e.preventDefault();ghConnect()}});
+async function ghInit(){ghMode=true;ghMsg("Loading progress from GitHub…");ghUI();
+  try{const remote=await ghRead();ghPull(remote);
+    const localOnly=Object.keys(prog).filter(id=>!remote[id]&&ALL.some(s=>s.id===id));
+    if(ghTok()){ghMsg("Synced with GitHub.");localOnly.forEach(id=>GH.changed.add(id));ghQueue()}
+    else ghMsg(Object.keys(remote).length?"Showing progress from GitHub. Connect to save changes.":"Connect GitHub to save progress to the repo.")}
+  catch(e){ghMsg("Couldn't load progress from GitHub. Showing this device's copy.")}
+  setInterval(async()=>{if(document.hidden||GH.busy||GH.changed.size)return;try{ghPull(await ghRead())}catch(e){}},60000)}
 use("db").then(d=>{
-  if(!d){$("#sync").textContent="Saving on this device only. Open it on claude.ai to sync.";return}
+  if(!d){ghInit();return}
   db=d;let first=true;const tm=setTimeout(()=>{$("#sync").textContent="Can't reach your saved progress yet. Changes are kept on this device."},10000);
   db.collection("progress").onSnapshot(snap=>{
     if(!snap.metadata.fromCache){clearTimeout(tm);$("#sync").textContent="Synced to your Claude account."}
