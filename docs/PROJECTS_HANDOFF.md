@@ -14,7 +14,7 @@ the MacBook. Every move is a check-out or check-in, verified with SHA-256 and lo
 
 ## Concepts
 
-- **Project**: id, name ("2026-12-04 Veronica"), client, type (photo | video | both),
+- **Project**: id, name ("2026-12-04 ClientName"), client, type (photo | video | both),
   shoot date, status, active location, created/updated times.
   Status values (for later): shot, culled, editing, retouch, delivered, archived.
 - **Location**: hub (Hot / Archive), a shuttle SSD (Shuttle-1, Shuttle-2...), or the MacBook.
