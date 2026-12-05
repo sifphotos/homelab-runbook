@@ -312,7 +312,7 @@ node(X2, R[0], NW, NH, "eero 6 (in rack)", "Wi-Fi 6 · 2 gigabit ports", lambda:
 node(X2, R[1], NW, NH, "5-port gigabit switch", "planned · port for the HP", lambda: ill_switch(X2 + 18, R[1] + 22, 0.9), dashed=True)
 node(X2, R[2], NW, NH, "HP EliteDesk · studio-svc", "planned · shelf under the eero", lambda: ill_hp(X2 + 18, R[2] + 26, 0.95), dashed=True)
 node(X2, R[3], NW, NH, "APC BN650M1 UPS", "USB to Mac mini: safe shutdown", lambda: ill_ups(X2 + 18, R[3] + 16, 0.6))
-node(X3, R[0], 360, R[1] + NH - R[0], "Mac mini M4 · studio-hub", "always on · control node", lambda: (ill_macmini(X3 + 40, R[0] + 40, 1.4), [text(X3 + 22, R[0] + 190 + k * 26, t, "m", 13.5, fill=BODY) for k, t in enumerate(["hub agent · backups (planned)", "legacy-drive catalog (next)", "UPS-aware · Tailscale", "Projects + Handoff (planned)"])]), accent=True)
+node(X3, R[0], 360, R[1] + NH - R[0], "Mac mini M4 · studio-hub", "always on · 192.168.5.18", lambda: (ill_macmini(X3 + 40, R[0] + 40, 1.4), [text(X3 + 22, R[0] + 190 + k * 26, t, "m", 13.5, fill=BODY) for k, t in enumerate(["hub agent · backups (planned)", "legacy-drive catalog (next)", "UPS-aware · Tailscale", "Projects + Handoff (planned)"])]), accent=True)
 node(X3, R[2], 360, NH, "CalDigit Element Hub", "planned · TB4, top plate", lambda: ill_caldigit(X3 + 18, R[2] + 26, 0.8), dashed=True)
 node(X3, R[3], 360, NH, "4-outlet PDU (in rack)", "powers Mac mini, Sabrent, eero", lambda: ill_pdu(X3 + 18, R[3] + 22, 320, 40))
 node(X4, R[0], 400, NH, "Sabrent DS-2BCR", "2 bays · CFast · SD UHS-II", lambda: ill_sabrent(X4 + 18, R[0] + 12, 0.56))

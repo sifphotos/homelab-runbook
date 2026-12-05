@@ -61,7 +61,7 @@ ph("office-net","Network","Office network",
  s("n-1","Office eero, two ports","With the office eero as a satellite, both its Ethernet ports serve devices: port 1 to the Mac mini, port 2 saved for the HP."),
  s("n-2","Get an Ethernet run installed","From the main eero in the network closet to the office. Then the office eero gets wired backhaul."),
  s("n-3","Add a switch if you run out of ports","An 8-port gigabit managed switch (like the TP-Link TL-SG108E) on a 1U shelf. Managed means VLANs later, a good resume skill."),
- s("n-4","Re-check IP reservations","After every move, for the Mac mini and the HP.","ipconfig getifaddr en0"),
+ s("n-4","Re-check IP reservations","After every move. Reserved in the eero app: Mac mini (Ethernet) 192.168.5.18. Suggested next to it: EX4100 192.168.5.19, HP 192.168.5.20. No port forwards; Tailscale handles remote access.","ipconfig getifaddr en0"),
  s("n-5","Test the speed between machines","Once the HP is in, confirm close to 940 Mbit/s over the wire.","# On the HP: iperf3 -s\nbrew install iperf3\niperf3 -c studio-svc")])
 
 ph("hub-build","Hub","Hub build: merge the three apps",
@@ -231,7 +231,7 @@ ORDER=["phase-0","rack-day","phase-1","office-net","hub-build","legacy-catalog",
 P.sort(key=lambda d:ORDER.index(d["id"]))
 RULES=["No drive gets wiped until its files have a verified copy somewhere else.","Nothing faces the internet. Remote access is Tailscale only.","Three copies, two local disks, one off-site.","A backup isn't real until you've restored from it once.","Verified means SHA-256. Size matches never unlock a delete.","AI drafts, you approve. The background agent never deletes or sends anything.","Every fix ships with a test that failed first.","Keep employer data off this setup.","Label everything: drives, bays, cables.","One change at a time, and write it down."]
 SETUP=("My homelab (a self-hosted operations hub for my photography business): always-on Mac mini M4 16GB/256GB (studio-hub) as the control node, in a silver 10-inch 8U rack under my standing desk "
-"with a 1.5U Mac mini mount, GeeekPi 1U shelves and a 4-outlet 10-inch PDU; APC BN650M1 UPS beside the rack (USB to the Mac mini); eero 6 mesh with an eero on a shelf inside the rack; Wavlink DAS beside the rack; HP planned on its own shelf right under the eero; PDU at the bottom; "
+"with a 1.5U Mac mini mount, GeeekPi 1U shelves and a 4-outlet 10-inch PDU; APC BN650M1 UPS beside the rack (USB to the Mac mini); eero 6 mesh with an eero on a shelf inside the rack; Mac mini reserved at 192.168.5.18; Wavlink DAS beside the rack; HP planned on its own shelf right under the eero; PDU at the bottom; "
 "Samsung T7 4TB as the Hot tier; Sabrent DS-2BCR 2-bay USB-C dock (single mode, UHS-II SD slot used for card ingest) holding two 6TB drives as separate encrypted APFS disks (Archive, Archive-Backup), "
 "the third 6TB as a monthly offline copy; those drives currently sit in a WD My Cloud EX4100 as one combined volume whose backups went to a Backblaze B2 bucket; Backblaze Computer Backup for off-site; Tailscale plus YubiKeys. "
 "Software: I'm merging my Claude Code apps Dupe Patrol (SHA-256 duplicate finder), Project Archive (organizes shoots into YYYY/YYYY-MM Name folders) and tether-backup into one Swift hub with a shared core, one SQLite database and one launchd agent, "
