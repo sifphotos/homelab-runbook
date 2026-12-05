@@ -203,11 +203,9 @@ U = 74
 rx, rw = 150, 470             # rack outer x and width
 top = AY + 210                 # top of U8
 # top plate + future items on it
-text(rx + rw / 2, AY + 128, "TOP PLATE (FREE TODAY)", "k", 12, "middle", MUT)
-rect(rx + 30, AY + 138, 230, 52, "none", GLOW, 2, 8, "6 6")
-ill_hp(rx + 40, AY + 142, 1.0)
-rect(rx + 290, AY + 146, 150, 44, "none", GLOW, 2, 8, "6 6")
-ill_caldigit(rx + 295, AY + 152, 1.0)
+text(rx + rw / 2, AY + 128, "TOP PLATE", "k", 12, "middle", MUT)
+rect(rx + 160, AY + 146, 150, 44, "none", GLOW, 2, 8, "6 6")
+ill_caldigit(rx + 165, AY + 152, 1.0)
 add(f'<line x1="{rx}" y1="{top - 10}" x2="{rx + rw}" y2="{top - 10}" stroke="{SILVER}" stroke-width="8"/>')
 # rails
 for xx in (rx, rx + rw - 28):
@@ -220,11 +218,14 @@ for k in range(8):
 ix, iw = rx + 28, rw - 56
 # U8-U7 Mac mini mount
 ill_mount_with_mini(ix - 22, top + 4, iw + 44, 2 * U - 8)
-add(f'<path d="M{ix + iw + 4},{top + U} C{ix + iw + 70},{top + U + 30} {ix + iw + 70},{top + 2 * U + 70} {ix + iw - 120},{top + 2 * U + 68}" fill="none" stroke="{RUST}" stroke-width="5" stroke-linecap="round"/>')
+add(f'<path d="M{ix + iw + 4},{top + U} C{ix + iw + 70},{top + U + 30} {ix + iw + 60},{top + 2 * U + 34} {ix + iw - 140},{top + 2 * U + 34}" fill="none" stroke="{RUST}" stroke-width="5" stroke-linecap="round"/>')
 # U6-U5 eero on shelf
-add(f'<line x1="{ix}" y1="{top + 4 * U - 10}" x2="{ix + iw}" y2="{top + 4 * U - 10}" stroke="{SILVER}" stroke-width="5"/>')
-ill_eero(ix + 55, top + 2 * U + 50, 1.5)
-add(f'<path d="M{ix + 205},{top + 2 * U + 90} C{ix + 300},{top + 2 * U + 120} {ix + iw - 10},{top + 3 * U} {ix + iw + 40},{top + 4 * U + 40}" fill="none" stroke="#e8e8e8" stroke-width="3.5" stroke-linecap="round"/>')
+add(f'<line x1="{ix}" y1="{top + 3 * U - 4}" x2="{ix + iw}" y2="{top + 3 * U - 4}" stroke="{SILVER}" stroke-width="5"/>')
+ill_eero(ix + 80, top + 2 * U + 4, 1.05)
+add(f'<path d="M{ix + 185},{top + 2 * U + 40} C{ix + 300},{top + 2 * U + 60} {ix + iw - 10},{top + 3 * U} {ix + iw + 40},{top + 4 * U + 40}" fill="none" stroke="#e8e8e8" stroke-width="3.5" stroke-linecap="round"/>')
+rect(ix + 40, top + 3 * U + 6, 280, 62, "none", GLOW, 2, 8, "6 6")
+ill_hp(ix + 60, top + 3 * U + 12, 1.15)
+add(f'<line x1="{ix}" y1="{top + 4 * U - 4}" x2="{ix + iw}" y2="{top + 4 * U - 4}" stroke="{GLOW}" stroke-width="4" stroke-dasharray="8 6"/>')
 # U4-U3 Sabrent + T7 on shelf
 rect(ix - 6, top + 6 * U - 14, iw + 12, 10, "#111", "#000", 1, 2)
 ill_sabrent(ix + 10, top + 4 * U + 6, 0.98)
@@ -235,7 +236,8 @@ ill_brush(ix - 22, top + 7 * U + 6, iw + 44, U - 12)
 # labels on the right
 labs = [
     (top + U, "Mac mini M4 in rack mount", "Ethernet through the keystone"),
-    (top + 3 * U, "eero 6 on a shelf", "inside the rack, both ports used"),
+    (top + 2.5 * U, "eero 6 on a shelf", "inside the rack, both ports used"),
+    (top + 3.5 * U, "HP EliteDesk (planned)", "its own shelf, between eero and Sabrent"),
     (top + 5 * U, "Sabrent DS-2BCR + T7 4TB", "ingest dock, Hot drive beside it"),
     (top + 6.5 * U, "4-outlet PDU", "lit switch, fed by the UPS"),
     (top + 7.5 * U, "brush panel", "cable pass-through"),
@@ -246,7 +248,8 @@ for yy, a, b in labs:
     text(rx + rw + 50, yy + 20, b, "b", 15, fill=MUT)
 text(rx + rw / 2, top + 8 * U + 62, "10-inch 8U open rack · M6 threaded rails · M6 x 14mm screws", "m", 14, "middle", MUT)
 text(rx + 30, AY + 128 + 0, "", "m", 1)
-add(f'<text x="{rx + rw + 50}" y="{AY + 168}" class="b" font-size="15" fill="{GLOW}">planned: HP + CalDigit hub</text>')
+add(f'<text x="{rx + rw + 50}" y="{AY + 174}" class="b" font-size="15" fill="{GLOW}">planned: CalDigit hub on the top plate</text>')
+text(rx + rw / 2, top + 8 * U + 90, "Beside the rack: Wavlink 4-bay DAS (left) and the APC UPS", "m", 14, "middle", MUT)
 
 # photo
 panel(980, AY, 780, 900, "02 · AS BUILT", "your photo, Dec 4")
@@ -309,14 +312,14 @@ node(X1, R[2], NW, NH, "MacBook Pro M3 Max", "edits locally · Tailscale", lambd
 node(X1, R[3], NW, NH, "wall outlet", "120V", lambda: (rect(X1 + 22, R[3] + 18, 46, 62, "#e9e6e0", "#bdb9b2", 1.5, 6), rect(X1 + 34, R[3] + 30, 6, 14, "#555", r=1), rect(X1 + 50, R[3] + 30, 6, 14, "#555", r=1), add(f'<circle cx="{X1 + 45}" cy="{R[3] + 58}" r="4" fill="#555"/>')))
 node(X2, R[0], NW, NH, "eero 6 (in rack)", "Wi-Fi 6 · 2 gigabit ports", lambda: ill_eero(X2 + 18, R[0] + 16, 0.8))
 node(X2, R[1], NW, NH, "5-port gigabit switch", "planned · port for the HP", lambda: ill_switch(X2 + 18, R[1] + 22, 0.9), dashed=True)
-node(X2, R[2], NW, NH, "HP EliteDesk · studio-svc", "planned · Linux services", lambda: ill_hp(X2 + 18, R[2] + 26, 0.95), dashed=True)
+node(X2, R[2], NW, NH, "HP EliteDesk · studio-svc", "planned · own shelf in the rack", lambda: ill_hp(X2 + 18, R[2] + 26, 0.95), dashed=True)
 node(X2, R[3], NW, NH, "APC BN650M1 UPS", "USB to Mac mini: safe shutdown", lambda: ill_ups(X2 + 18, R[3] + 16, 0.6))
 node(X3, R[0], 360, R[1] + NH - R[0], "Mac mini M4 · studio-hub", "always on · control node", lambda: (ill_macmini(X3 + 40, R[0] + 40, 1.4), [text(X3 + 22, R[0] + 190 + k * 26, t, "m", 13.5, fill=BODY) for k, t in enumerate(["hub agent · backups (planned)", "legacy-drive catalog (next)", "UPS-aware · Tailscale", "Projects + Handoff (planned)"])]), accent=True)
 node(X3, R[2], 360, NH, "CalDigit Element Hub", "planned · TB4, top plate", lambda: ill_caldigit(X3 + 18, R[2] + 26, 0.8), dashed=True)
 node(X3, R[3], 360, NH, "4-outlet PDU (in rack)", "powers Mac mini, Sabrent, eero", lambda: ill_pdu(X3 + 18, R[3] + 22, 320, 40))
 node(X4, R[0], 400, NH, "Sabrent DS-2BCR", "2 bays · CFast · SD UHS-II", lambda: ill_sabrent(X4 + 18, R[0] + 12, 0.56))
 node(X4, R[1], 400, NH, "Samsung T7 4TB · Hot", "active projects", lambda: ill_t7(X4 + 18, R[1] + 20, 0.6))
-node(X4, R[2], 400, NH, "legacy drives (plug in)", "read-only catalog: Wavlink DAS + G-Drive", lambda: (ill_das(X4 + 18, R[2] + 10, 0.42), ill_gdrive(X4 + 80, R[2] + 10, 0.42)))
+node(X4, R[2], 400, NH, "Wavlink DAS (beside rack)", "4-bay · read-only catalog · + G-Drive", lambda: (ill_das(X4 + 18, R[2] + 10, 0.42), ill_gdrive(X4 + 80, R[2] + 10, 0.42)))
 LX, LY = X4, R[3]
 rect(LX, LY, 400, NH, "#1a1917", "#34302d", 1.5, 14)
 leg = [("net", "network (Ethernet)"), ("ts", "Tailscale, from anywhere"), ("data", "USB data"), ("power", "power"), ("future", "planned")]
@@ -343,7 +346,7 @@ panel(40, CY, 1720, 940, "04 · SPECS", "what each part is")
 cards = [
     ("Mac mini M4 · studio-hub", lambda x, y: ill_macmini(x + 50, y + 40, 1.4),
      ["Apple M4: 10-core CPU, 10-core GPU", "16GB unified memory · 256GB SSD", "3x Thunderbolt 4 (rear)", "2x USB-C 10Gb/s (front) · HDMI", "Gigabit Ethernet · Wi-Fi 6E"]),
-    ("Mac mini rack mount", lambda x, y: ill_mount_with_mini(x + 20, y + 22, 360, 120),
+    ("Mac mini rack mount (dock)", lambda x, y: ill_mount_with_mini(x + 20, y + 22, 360, 120),
      ["Front panel holds the mini, ports out", "Ethernet keystone pass-through", "Top of the rack (about 2U)", "Mac mini cools front to back"]),
     ("eero 6", lambda x, y: ill_eero(x + 90, y + 40, 1.1),
      ["Wi-Fi 6, dual-band (AX1800)", "2x gigabit Ethernet ports", "Built-in Zigbee smart home hub", "In the rack on a shelf", "Both ports in use today"]),
@@ -356,7 +359,7 @@ cards = [
     ("APC Back-UPS BN650M1", lambda x, y: ill_ups(x + 85, y + 30, 1.0),
      ["650VA / 360W, standby UPS", "7 outlets: 5 battery + surge, 2 surge", "USB to the Mac mini: safe shutdown", "Beside the rack (no 10\" UPS exists)", "Battery test, then maybe new battery"]),
     ("Rack + brush panel", lambda x, y: (ill_brush(x + 20, y + 30, 360, 50), add(f'<line x1="{x + 20}" y1="{y + 116}" x2="{x + 380}" y2="{y + 116}" stroke="{SILVER}" stroke-width="8"/>')),
-     ["10-inch 8U open frame, silver", "10.45 W x 9.45 D x 16.65 H in", "Threaded M6 rails, M6 x 14mm screws", "1U brush panel at the bottom", "Top plate free for the HP"]),
+     ["10-inch 8U open frame, silver", "10.45 W x 9.45 D x 16.65 H in", "Threaded M6 rails, M6 x 14mm screws", "1U brush panel at the bottom", "Top plate: CalDigit hub later"]),
 ]
 cw, chh = 400, 375
 for i, (name, draw, specs) in enumerate(cards):
@@ -376,7 +379,7 @@ fx, fy = 80, DY + 130
 rect(fx, fy, 520, 390, "#1a1917", GLOW, 2, 14, "8 6")
 ill_hp(fx + 60, fy + 40, 1.9)
 text(fx + 24, fy + 180, "HP EliteDesk 800 G3 Mini", "t", 22)
-for k, sline in enumerate(["Intel Core i3 (6th/7th gen), 35W", "8GB DDR4 today → 32GB (2 x 16GB) later", "Ubuntu Server + Docker", "Uptime Kuma, ntfy, Forgejo, Grafana", "Sits on the rack's top plate", "Needs the 5-port switch (eero is full)"]):
+for k, sline in enumerate(["Intel Core i3 (6th/7th gen), 35W", "8GB DDR4 today → 32GB (2 x 16GB) later", "Ubuntu Server + Docker", "Uptime Kuma, ntfy, Forgejo, Grafana", "Own shelf between the eero and Sabrent", "Needs the 5-port switch (eero is full)"]):
     text(fx + 24, fy + 216 + k * 28, sline, "b", 15, fill=BODY)
 sx = fx + 560
 rect(sx, fy, 540, 185, "#1a1917", GLOW, 2, 14, "8 6")
