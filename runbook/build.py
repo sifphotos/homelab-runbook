@@ -228,7 +228,80 @@ ph("handoff","Handoff","Projects and handoff",
  s("ho-4","Dry run on a copy","Check out a copied project, edit it on the MacBook, check it in, and read the change summary and custody log."),
  s("ho-5","First real shoot","Ingest wizard, folder template, check-out, edit, check-in, archive.")])
 
-ORDER=["phase-0","rack-day","phase-1","office-net","hub-build","legacy-catalog","phase-2","phase-3","phase-4","legacy-clean","handoff","phase-5","phase-6","side-b","side-b-up"]
+CLOUD = ph("cloud","Cloud","Cloud analytics: AWS data lake",
+ "Jarvis exports an analytics snapshot of its database to a private S3 bucket every Monday, Wednesday, Friday and Sunday. You query it with Athena from anywhere and chart it in Grafana: shoots by type, GB per shoot, video hours, storage growth, months until the drives fill. Steps 1 to 9 (account and security) can be done any time; the sync needs Jarvis's export (D9).",
+ "A scheduled sync lands in S3 four times a week, Athena answers the starter queries, a Grafana dashboard shows storage growth, and AWS Budgets would email you long before spending passed $5.",
+ "AWS IAM and IAM Identity Center, MFA with security keys, Amazon S3, Amazon Athena, AWS Glue Data Catalog, encryption at rest and in transit, CloudTrail, IAM Access Analyzer, AWS Budgets and cost governance, least privilege, data modeling, ETL with DuckDB and Parquet, SQL analytics, forecasting, BI dashboards (Grafana), launchd scheduling",[
+ s("aws-1","Create the AWS account","aws.amazon.com/free. Use a dedicated email (for example a +aws alias) and your business card. Pick the Free plan: new accounts get $100 in credits at sign-up and can earn up to $100 more, and the Free plan can't charge you. Region for everything: US East (N. Virginia), us-east-1. Note the 12-digit account ID."),
+ s("aws-2","Lock down the root user","Sign in as root once to set it up, then never use it day to day. Security credentials: add both security keys as MFA devices (plug in over USB-C and tap). Make sure there are no root access keys. Store the root password in your password manager. Account: add alternate contacts for billing and security. Account: turn on IAM user and role access to Billing information.",None,"Root only"),
+ s("aws-3","Budgets and cost alerts","Billing and Cost Management, Budgets, Create budget: monthly cost budget of $5, email alerts at 50%, 80% and 100% actual and at 100% forecasted. Also turn on Cost Anomaly Detection (default monitor, email). Expected cost of this whole phase is well under $1 a month.",None),
+ s("aws-4","Your daily login: IAM Identity Center","Enable IAM Identity Center in us-east-1. Create user chad, create permission set AdministratorAccess, assign it to chad on this account. Settings, Authentication: require MFA, security keys only. Bookmark the AWS access portal URL. Then install the AWS CLI on the Mac mini and MacBook and sign in through the portal (it opens the browser; tap your key).","brew install awscli\naws --version\naws configure sso            # start URL = your access portal URL, region us-east-1, profile chad-admin\naws sso login --profile chad-admin\naws sts get-caller-identity --profile chad-admin"),
+ s("aws-5","Account guardrails","Block public S3 access for the whole account, turn on IAM Access Analyzer (free, flags anything shared outside the account), and create one CloudTrail trail so every sign-in and change is logged. CloudTrail is easiest in the console: Create trail, name account-trail, new S3 bucket, all regions, management events only (the first copy of management events is free).","export AWS_PROFILE=chad-admin AWS_REGION=us-east-1\nACCT=$(aws sts get-caller-identity --query Account --output text)\naws s3control put-public-access-block --account-id $ACCT \\\n  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\naws accessanalyzer create-analyzer --analyzer-name account-analyzer --type ACCOUNT\naws cloudtrail describe-trails"),
+ s("aws-6","Create the two buckets","One bucket for the data, one for Athena's query results. Both encrypted, TLS-only, data bucket versioned (a bad sync can always be rolled back), results expire after 30 days.",r'''export AWS_PROFILE=chad-admin AWS_REGION=us-east-1
+ACCT=$(aws sts get-caller-identity --query Account --output text)
+DATA=jarvis-analytics-$ACCT ; RES=jarvis-athena-results-$ACCT
+aws s3api create-bucket --bucket $DATA
+aws s3api create-bucket --bucket $RES
+for B in $DATA $RES; do
+  aws s3api put-bucket-encryption --bucket $B --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"},"BucketKeyEnabled":true}]}'
+  aws s3api put-bucket-policy --bucket $B --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"TLSOnly\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$B\",\"arn:aws:s3:::$B/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}"
+done
+aws s3api put-bucket-versioning --bucket $DATA --versioning-configuration Status=Enabled
+aws s3api put-bucket-lifecycle-configuration --bucket $DATA --lifecycle-configuration '{"Rules":[{"ID":"old-versions","Status":"Enabled","Filter":{},"NoncurrentVersionExpiration":{"NoncurrentDays":30}}]}'
+aws s3api put-bucket-lifecycle-configuration --bucket $RES --lifecycle-configuration '{"Rules":[{"ID":"expire-results","Status":"Enabled","Filter":{},"Expiration":{"Days":30}}]}'
+echo "data: $DATA  results: $RES"'''),
+ s("aws-7","Least-privilege uploader for Jarvis","Same Terminal window as step 6 (it uses $DATA and $RES; if you opened a new one, run the first three lines of step 6 again). An IAM user with no console access that can only add files under snapshots/ in the data bucket. It can't read, list or delete anything, so a stolen key can't leak or destroy your data. The secret goes in the Mac mini's Keychain, never in a file. Set a calendar reminder to rotate it every 90 days.",r'''export AWS_PROFILE=chad-admin
+aws iam create-user --user-name jarvis-sync
+aws iam put-user-policy --user-name jarvis-sync --policy-name put-snapshots-only --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::$DATA/snapshots/*\"}]}"
+aws iam create-access-key --user-name jarvis-sync      # shown once
+
+# On studio-hub only (each prompts for the value):
+security add-generic-password -a jarvis-sync -s jarvis-aws-access-key-id -w
+security add-generic-password -a jarvis-sync -s jarvis-aws-secret-access-key -w''',"Secret shown once"),
+ s("aws-8","Read-only user for dashboards","grafana-reader can run Athena queries and read the data, nothing else. Its key goes into Grafana on studio-svc later.",r'''cat > grafana-reader.json <<EOF
+{"Version":"2012-10-17","Statement":[
+ {"Effect":"Allow","Action":["athena:StartQueryExecution","athena:GetQueryExecution","athena:GetQueryResults","athena:StopQueryExecution","athena:GetWorkGroup","athena:ListWorkGroups","athena:ListDataCatalogs","athena:ListDatabases","athena:ListTableMetadata","athena:GetTableMetadata"],"Resource":"*"},
+ {"Effect":"Allow","Action":["glue:GetDatabase","glue:GetDatabases","glue:GetTable","glue:GetTables","glue:GetPartition","glue:GetPartitions"],"Resource":"*"},
+ {"Effect":"Allow","Action":["s3:GetObject","s3:ListBucket","s3:GetBucketLocation"],"Resource":["arn:aws:s3:::$DATA","arn:aws:s3:::$DATA/*"]},
+ {"Effect":"Allow","Action":["s3:GetObject","s3:PutObject","s3:ListBucket","s3:GetBucketLocation","s3:AbortMultipartUpload"],"Resource":["arn:aws:s3:::$RES","arn:aws:s3:::$RES/*"]}]}
+EOF
+aws iam create-user --user-name grafana-reader
+aws iam put-user-policy --user-name grafana-reader --policy-name athena-read --policy-document file://grafana-reader.json
+rm grafana-reader.json'''),
+ s("aws-9","Athena workgroup and database","A workgroup that forces results into the results bucket, encrypted, and refuses any single query that would scan more than 1 GB (a hard cost cap). Plus the Glue database the tables live in.",r'''aws athena create-work-group --name jarvis --configuration "ResultConfiguration={OutputLocation=s3://$RES/,EncryptionConfiguration={EncryptionOption=SSE_S3}},EnforceWorkGroupConfiguration=true,PublishCloudWatchMetricsEnabled=true,BytesScannedCutoffPerQuery=1073741824"
+aws glue create-database --database-input Name=jarvis_analytics'''),
+ s("aws-10","Jarvis builds the export (Claude Code, D9)","Claude Code builds jarvis cloud export and jarvis cloud sync, tests first: a consistent read-only snapshot of the hub database, analytics tables written as Parquet with DuckDB, one folder per snapshot date, client contact details never leave the house, never overwrites, and S3 checks a SHA-256 of every upload. It also writes docs/athena.sql (table definitions) and docs/CLOUD_SYNC.md."),
+ s("aws-11","Dry run, then the first real sync","The dry run writes the snapshot to a local folder so you can open it before anything goes to AWS. Then one real sync, and check it landed.","jarvis cloud sync --dry-run --out ~/jarvis-export-test\nduckdb -c \"SELECT * FROM '~/jarvis-export-test/**/projects.parquet' LIMIT 5\"\njarvis cloud sync\naws s3 ls s3://$DATA/snapshots/ --recursive --profile chad-admin | tail"),
+ s("aws-12","Register the tables in Athena","Athena console, workgroup jarvis, paste and run docs/athena.sql from the hub repo. The tables use partition projection on snapshot_date, so new syncs show up without crawlers or repair commands.","SELECT snapshot_date, count(*) AS projects\nFROM jarvis_analytics.projects\nGROUP BY 1 ORDER BY 1 DESC;"),
+ s("aws-13","Schedule: Monday, Wednesday, Friday, Sunday","Jarvis installs a launchd job on studio-hub (com.chadlawson.jarvis.cloudsync) at 2:15 am on those days. It waits if a backup is running and logs every run. Check it's loaded and read its last result.","launchctl print gui/$(id -u)/com.chadlawson.jarvis.cloudsync | grep -E 'state|last exit'\ntail -n 20 ~/Library/Logs/Jarvis/cloudsync.log"),
+ s("aws-14","Starter queries","Shoots by type per month, average size per shoot, video hours, and storage growth with months until the archive drives fill. Run them in Athena; save them as named queries.",r'''-- Shoots by category per month (latest snapshot)
+SELECT date_trunc('month', shoot_date) AS month, category, count(*) AS shoots
+FROM jarvis_analytics.projects
+WHERE snapshot_date = (SELECT max(snapshot_date) FROM jarvis_analytics.projects)
+GROUP BY 1, 2 ORDER BY 1, 2;
+
+-- Average GB per shoot and video hours by type
+SELECT project_type, count(*) AS shoots,
+       round(avg(total_bytes) / 1e9, 1) AS avg_gb,
+       round(sum(video_seconds) / 3600.0, 1) AS video_hours
+FROM jarvis_analytics.projects
+WHERE snapshot_date = (SELECT max(snapshot_date) FROM jarvis_analytics.projects)
+GROUP BY 1;
+
+-- Archive growth (TB per month) and months until full
+WITH s AS (
+  SELECT date(snapshot_date) AS d, sum(used_bytes) / 1e12 AS used_tb, sum(capacity_bytes) / 1e12 AS cap_tb
+  FROM jarvis_analytics.drives WHERE role = 'archive' GROUP BY 1)
+SELECT round(regr_slope(used_tb, to_unixtime(cast(d AS timestamp)) / 2629800), 3) AS tb_per_month,
+       round(max(cap_tb) - max_by(used_tb, d), 2) AS tb_free,
+       round((max(cap_tb) - max_by(used_tb, d)) / regr_slope(used_tb, to_unixtime(cast(d AS timestamp)) / 2629800), 1) AS months_until_full
+FROM s;'''),
+ s("aws-15","Dashboard","Now: run queries from anywhere in the Athena console (sign in through your access portal with your key). Once studio-svc is up: add the Amazon Athena data source plugin to Grafana with the grafana-reader key, workgroup jarvis, and build panels for shoots per month, GB per shoot, video hours and archive growth.","# on studio-svc, inside the Grafana container\ngrafana cli plugins install grafana-athena-datasource"),
+ s("aws-16","Optional: Aurora Serverless v2 for database practice","For hands-on RDS skills (and later certs): an Aurora PostgreSQL Serverless v2 cluster with minimum capacity 0 so it pauses when idle and costs only storage, RDS Data API on, no public access, master password in Secrets Manager. Load the latest snapshot into it and query from the console's Query Editor. Delete it when you're done practicing if you don't need it."),
+ s("aws-17","Before month 6: move to the Paid plan","The Free plan account closes 6 months after sign-up or when the credits run out, whichever comes first. Upgrade to the Paid plan before then so the data and setup stay; your budget alerts keep you safe. Put a reminder on your calendar for month 5."),
+ s("aws-18","Quarterly security check","Rotate the jarvis-sync key (create new, update Keychain, confirm a sync, delete old). Review IAM Access Analyzer findings, the CloudTrail event history for unexpected sign-ins, and the Budgets page.","aws iam list-access-keys --user-name jarvis-sync --profile chad-admin")])
+
+ORDER=["phase-0","rack-day","phase-1","office-net","hub-build","legacy-catalog","phase-2","phase-3","phase-4","legacy-clean","handoff","cloud","phase-5","phase-6","side-b","side-b-up"]
 P.sort(key=lambda d:ORDER.index(d["id"]))
 RULES=["No drive gets wiped until its files have a verified copy somewhere else.","Nothing faces the internet. Remote access is Tailscale only.","Three copies, two local disks, one off-site.","A backup isn't real until you've restored from it once.","Verified means SHA-256. Size matches never unlock a delete.","AI drafts, you approve. The background agent never deletes or sends anything.","Every fix ships with a test that failed first.","Keep employer data off this setup.","Label everything: drives, bays, cables.","One change at a time, and write it down."]
 SETUP=("My homelab (a self-hosted operations hub for my photography business): always-on Mac mini M4 16GB/256GB (studio-hub) as the control node, in a silver 10-inch 8U rack under my standing desk "
