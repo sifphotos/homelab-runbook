@@ -377,7 +377,7 @@ fx, fy = 80, DY + 130
 rect(fx, fy, 520, 390, "#1a1917", GLOW, 2, 14, "8 6")
 ill_hp(fx + 60, fy + 40, 1.9)
 text(fx + 24, fy + 180, "HP EliteDesk 800 G3 Mini", "t", 22)
-for k, sline in enumerate(["Intel Core i3 (6th/7th gen), 35W", "8GB DDR4 today → 32GB (2 x 16GB) later", "Ubuntu Server + Docker", "Uptime Kuma, ntfy, Forgejo, Grafana", "Own shelf right under the eero", "Needs the 5-port switch (eero is full)"]):
+for k, sline in enumerate(["Intel Core i3 (6th/7th gen), 35W", "8GB today → 32GB PNY kit (2 x 16GB)", "RHEL 9 + rootless Podman → MicroShift", "Kuma, ntfy, Forgejo, Grafana, Paperless, n8n", "Own shelf right under the eero", "Needs the 5-port switch (eero is full)"]):
     text(fx + 24, fy + 216 + k * 28, sline, "b", 15, fill=BODY)
 sx = fx + 560
 rect(sx, fy, 540, 185, "#1a1917", GLOW, 2, 14, "8 6")
@@ -388,14 +388,14 @@ rect(sx, fy + 205, 540, 185, "#1a1917", GLOW, 2, 14, "8 6")
 ill_hdd(sx + 24, fy + 225, 1.0)
 text(sx + 150, fy + 250, "storage: 500GB 2.5\" HDD", "t", 19)
 text(sx + 150, fy + 280, "The HP's original drive, kept in its SATA bay", "b", 14, fill=BODY)
-text(sx + 150, fy + 304, "for local Docker backups (or removed)", "b", 14, fill=BODY)
+text(sx + 150, fy + 304, "as the restic backup disk (/srv/backup)", "b", 14, fill=BODY)
 text(sx + 150, fy + 340, "NVMe can't go in this bay: SATA only", "b", 14, fill=MUT)
 tx = sx + 580
 rect(tx, fy, 520, 390, "#1a1917", "#34302d", 1.5, 14)
 text(tx + 24, fy + 44, "TO BUY", "k", 14, fill=RUST)
 ill_ram(tx + 24, fy + 64, 1.0)
-text(tx + 200, fy + 84, "32GB DDR4-2400 SO-DIMM", "t", 17)
-text(tx + 200, fy + 108, "2 x 16GB, still to buy", "b", 14, fill=BODY)
+text(tx + 200, fy + 84, "PNY 32GB DDR4-2400 kit", "t", 17)
+text(tx + 200, fy + 108, "MN32GK2D42400-TB · 2 x 16GB", "b", 14, fill=BODY)
 ill_m2(tx + 24, fy + 150, 0.62)
 text(tx + 200, fy + 168, "HEFIX 2230 → 2280 bracket", "t", 17)
 text(tx + 200, fy + 192, "B0H3F8DM55 · about $7 · Prime", "b", 14, fill=BODY)
