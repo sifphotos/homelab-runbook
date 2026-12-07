@@ -334,8 +334,9 @@ tag((X1 + 300 + X2) / 2, R[3] + 52, "AC", "#b3ada6")
 tag((X2 + 300 + X3) / 2, R[3] + 52, "battery", "#b3ada6")
 
 # ---------------------------------------------------------------- row C: spec cards
-CY = BY + BH + 40
-panel(40, CY, 1720, 940, "04 · SPECS", "what each part is")
+DY0 = BY + BH + 40
+CY = DY0 + 600
+panel(40, CY, 1720, 940, "05 · SPECS", "what each part is")
 cards = [
     ("Mac mini M4 · studio-hub", lambda x, y: ill_macmini(x + 50, y + 40, 1.4),
      ["Apple M4: 10-core CPU, 10-core GPU", "16GB unified memory · 256GB SSD", "3x Thunderbolt 4 (rear)", "2x USB-C 10Gb/s (front) · HDMI", "Gigabit Ethernet · Wi-Fi 6E"]),
@@ -366,8 +367,8 @@ for i, (name, draw, specs) in enumerate(cards):
         text(cx + 20, cy + 218 + k * 28, sline, "b", 15, fill=BODY)
 
 # ---------------------------------------------------------------- row D: future HP
-DY = CY + 980
-panel(40, DY, 1720, 560, "05 · PLANNED (SIDE B)", "studio-svc: the HP, next", dashed=True)
+DY = DY0
+panel(40, DY, 1720, 560, "04 · PLANNED (SIDE B)", "studio-svc: the HP, next", dashed=True)
 fx, fy = 80, DY + 130
 rect(fx, fy, 520, 390, "#1a1917", GLOW, 2, 14, "8 6")
 ill_hp(fx + 60, fy + 40, 1.9)
@@ -401,7 +402,7 @@ ill_caldigit(tx + 24, fy + 322, 1.1)
 text(tx + 200, fy + 336, "CalDigit Element Hub", "t", 17)
 text(tx + 200, fy + 360, "Thunderbolt 4, top plate", "b", 14, fill=BODY)
 
-H = DY + 560 + 70
+H = CY + 940 + 70
 text(40, H - 30, "Specs from the makers' pages and our build notes. Rack heights are approximate.", "m", 14, fill=MUT)
 
 defs = f'''<defs>
