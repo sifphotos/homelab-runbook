@@ -288,11 +288,9 @@ NH = 150
 gy12 = (R[0] + NH + R[1]) / 2          # gap between rows 1 and 2
 wire(f"M{X1 + NW if False else X1 + 300},{R[0] + 75} L{X2},{R[0] + 75}", "net")
 wire(f"M{X2 + 300},{R[0] + 75} L{X3},{R[0] + 75}", "net")
-wire(f"M{X1 + 150},{R[0] + NH} L{X1 + 150},{R[1]}", "net")
 gy23 = (R[1] + NH + R[2]) / 2
 wire(f"M{X1 + 300},{R[2] + 75} L{X2 - 35},{R[2] + 75} L{X2 - 35},{gy23} L{X3 - 35},{gy23} L{X3 - 35},{R[1] + 110} L{X3},{R[1] + 110}", "ts")
-wire(f"M{X2 + 150},{R[0] + NH} L{X2 + 150},{R[1]}", "future")
-wire(f"M{X2 + 150},{R[1] + NH} L{X2 + 150},{R[2]}", "future")
+wire(f"M{X2 + 150},{R[0] + NH} L{X2 + 150},{R[2]}", "future")
 wire(f"M{X3 + 360},{R[0] + 75} L{X4},{R[0] + 75}", "data")
 wire(f"M{X3 + 360},{R[1] + 75} L{X4},{R[1] + 75}", "data")
 wire(f"M{X3 + 360},{R[1] + 130} L{X4 - 40},{R[1] + 130} L{X4 - 40},{R[2] + 75} L{X4},{R[2] + 75}", "usb")
@@ -305,11 +303,10 @@ def tag(x, y, s, c=MUT, anchor="middle"):
     rect(bx, y - 15, tw, 22, PANEL, r=4); text(x, y + 1, s, "m", 12.5, anchor, c)
 # cards
 node(X1, R[0], NW, NH, "home network", "ISP modem + eero mesh", lambda: ill_cloud(X1 + 18, R[0] + 10, 0.72))
-node(X1, R[1], NW, NH, "WD EX4100 NAS", "4-bay · ~9TB also in B2", lambda: ill_nas(X1 + 18, R[1] + 10, 0.55))
+node(X1, R[1], NW, NH, "WD EX4100 NAS", "off network · audit, then sell", lambda: ill_nas(X1 + 18, R[1] + 10, 0.55))
 node(X1, R[2], NW, NH, "MacBook Pro M3 Max", "edits locally · Tailscale", lambda: ill_macbook(X1 + 18, R[2] + 14, 0.55))
 node(X1, R[3], NW, NH, "wall outlet", "120V", lambda: (rect(X1 + 22, R[3] + 18, 46, 62, "#e9e6e0", "#bdb9b2", 1.5, 6), rect(X1 + 34, R[3] + 30, 6, 14, "#555", r=1), rect(X1 + 50, R[3] + 30, 6, 14, "#555", r=1), add(f'<circle cx="{X1 + 45}" cy="{R[3] + 58}" r="4" fill="#555"/>')))
 node(X2, R[0], NW, NH, "eero 6 (in rack)", "Wi-Fi 6 · 2 gigabit ports", lambda: ill_eero(X2 + 18, R[0] + 16, 0.8))
-node(X2, R[1], NW, NH, "5-port gigabit switch", "planned · port for the HP", lambda: ill_switch(X2 + 18, R[1] + 22, 0.9), dashed=True)
 node(X2, R[2], NW, NH, "HP EliteDesk · studio-svc", "planned · shelf under the eero", lambda: ill_hp(X2 + 18, R[2] + 26, 0.95), dashed=True)
 node(X2, R[3], NW, NH, "APC BN650M1 UPS", "USB to Mac mini: safe shutdown", lambda: ill_ups(X2 + 18, R[3] + 16, 0.6))
 node(X3, R[0], 360, R[1] + NH - R[0], "Mac mini M4 · studio-hub", "always on · 192.168.5.18", lambda: (ill_macmini(X3 + 40, R[0] + 40, 1.4), [text(X3 + 22, R[0] + 190 + k * 26, t, "m", 13.5, fill=BODY) for k, t in enumerate(["hub agent · backups (planned)", "legacy-drive catalog (next)", "UPS-aware · Tailscale", "Projects + Handoff (planned)"])]), accent=True)
@@ -325,12 +322,10 @@ for i, (k, lab) in enumerate(leg):
     yy = LY + 24 + i * 26
     wire(f"M{LX + 20},{yy} L{LX + 80},{yy}", k)
     text(LX + 94, yy + 5, lab, "b", 14, fill=BODY)
-tag((X1 + 300 + X2) / 2, R[0] + 52, "white", GLOW)
+tag((X1 + 300 + X2) / 2, R[0] + 52, "mesh", GLOW)
 tag((X2 + 300 + X3) / 2, R[0] + 52, "red Cat6", GLOW)
-tag(X1 + 160, gy12 + 5, "LAN", GLOW, "start")
 tag((X2 + 300 + X3 - 35) / 2, gy23 + 5, "Tailscale", GLOW)
-tag(X2 + 160, gy12 + 5, "eero port", GLOW, "start")
-tag(X2 + 160, gy23 - 14 if False else gy23 + 5, "Ethernet", GLOW, "start")
+tag(X2 + 160, gy12 + 5, "eero port 2", GLOW, "start")
 tag((X3 + 360 + X4) / 2, R[0] + 52, "USB-C 10Gb/s", BODY)
 tag((X3 + 360 + X4) / 2, R[1] + 52, "USB-C 10Gb/s", BODY)
 tag(X4 - 30, (R[1] + NH + R[2]) / 2 + 30, "read-only", BODY, "start") if False else None
@@ -347,7 +342,7 @@ cards = [
     ("Mac mini rack mount (dock)", lambda x, y: ill_mount_with_mini(x + 20, y + 22, 360, 120),
      ["Front panel holds the mini, ports out", "Ethernet keystone pass-through", "Top of the rack (about 2U)", "Mac mini cools front to back"]),
     ("eero 6", lambda x, y: ill_eero(x + 90, y + 40, 1.1),
-     ["Wi-Fi 6, dual-band (AX1800)", "2x gigabit Ethernet ports", "Built-in Zigbee smart home hub", "In the rack on a shelf", "Both ports in use today"]),
+     ["Wi-Fi 6, dual-band (AX1800)", "2x gigabit Ethernet ports", "Built-in Zigbee smart home hub", "In the rack on a shelf", "Ports: Mac mini + HP"]),
     ("Sabrent DS-2BCR", lambda x, y: ill_sabrent(x + 80, y + 14, 1.0),
      ["2 bays: 3.5\" or 2.5\" SATA, hot-swap", "RAID 0 / 1 / JBOD / single", "CFast 2.0 up to 550 MB/s", "SD UHS-II up to 270 MB/s", "USB-C 10Gb/s · 12V 4A adapter"]),
     ("Samsung T7 4TB · Hot", lambda x, y: ill_t7(x + 125, y + 40, 1.35),
@@ -377,7 +372,7 @@ fx, fy = 80, DY + 130
 rect(fx, fy, 520, 390, "#1a1917", GLOW, 2, 14, "8 6")
 ill_hp(fx + 60, fy + 40, 1.9)
 text(fx + 24, fy + 180, "HP EliteDesk 800 G3 Mini", "t", 22)
-for k, sline in enumerate(["Intel Core i3 (6th/7th gen), 35W", "8GB today → 32GB PNY kit (2 x 16GB)", "RHEL 9 + rootless Podman → MicroShift", "Kuma, ntfy, Forgejo, Grafana, Paperless, n8n", "Own shelf right under the eero", "Needs the 5-port switch (eero is full)"]):
+for k, sline in enumerate(["Intel Core i3 (6th/7th gen), 35W", "8GB today → 32GB PNY kit (2 x 16GB)", "RHEL 9 + rootless Podman → MicroShift", "Kuma, ntfy, Forgejo, Grafana, Paperless, n8n", "Own shelf right under the eero", "Plugs into the eero's second port"]):
     text(fx + 24, fy + 216 + k * 28, sline, "b", 15, fill=BODY)
 sx = fx + 560
 rect(sx, fy, 540, 185, "#1a1917", GLOW, 2, 14, "8 6")
@@ -399,9 +394,9 @@ text(tx + 200, fy + 108, "MN32GK2D42400-TB · 2 x 16GB", "b", 14, fill=BODY)
 ill_m2(tx + 24, fy + 150, 0.62)
 text(tx + 200, fy + 168, "HEFIX 2230 → 2280 bracket", "t", 17)
 text(tx + 200, fy + 192, "B0H3F8DM55 · about $7 · Prime", "b", 14, fill=BODY)
-ill_switch(tx + 24, fy + 240, 0.95)
-text(tx + 200, fy + 256, "5-port gigabit switch", "t", 17)
-text(tx + 200, fy + 280, "unmanaged is fine; goes on the PDU", "b", 14, fill=BODY)
+rect(tx + 24, fy + 240, 150, 40, "url(#black)", "#000", 1.5, 5)
+text(tx + 200, fy + 256, "1U HP faceplate (optional)", "t", 17)
+text(tx + 200, fy + 280, "3D-printed, black PETG", "b", 14, fill=BODY)
 ill_caldigit(tx + 24, fy + 322, 1.1)
 text(tx + 200, fy + 336, "CalDigit Element Hub", "t", 17)
 text(tx + 200, fy + 360, "Thunderbolt 4, top plate", "b", 14, fill=BODY)
