@@ -289,7 +289,7 @@ gy12 = (R[0] + NH + R[1]) / 2          # gap between rows 1 and 2
 wire(f"M{X1 + NW if False else X1 + 300},{R[0] + 75} L{X2},{R[0] + 75}", "net")
 wire(f"M{X2 + 300},{R[0] + 75} L{X3},{R[0] + 75}", "net")
 gy23 = (R[1] + NH + R[2]) / 2
-wire(f"M{X1 + 300},{R[2] + 75} L{X2 - 35},{R[2] + 75} L{X2 - 35},{gy23} L{X3 - 35},{gy23} L{X3 - 35},{R[1] + 110} L{X3},{R[1] + 110}", "ts")
+wire(f"M{X1 + 300},{R[1] + 75} L{X2 - 35},{R[1] + 75} L{X2 - 35},{gy23} L{X3 - 35},{gy23} L{X3 - 35},{R[1] + 110} L{X3},{R[1] + 110}", "ts")
 wire(f"M{X2 + 150},{R[0] + NH} L{X2 + 150},{R[2]}", "future")
 wire(f"M{X3 + 360},{R[0] + 75} L{X4},{R[0] + 75}", "data")
 wire(f"M{X3 + 360},{R[1] + 75} L{X4},{R[1] + 75}", "data")
@@ -303,8 +303,7 @@ def tag(x, y, s, c=MUT, anchor="middle"):
     rect(bx, y - 15, tw, 22, PANEL, r=4); text(x, y + 1, s, "m", 12.5, anchor, c)
 # cards
 node(X1, R[0], NW, NH, "home network", "ISP modem + eero mesh", lambda: ill_cloud(X1 + 18, R[0] + 10, 0.72))
-node(X1, R[1], NW, NH, "WD EX4100 NAS", "off network · audit, then sell", lambda: ill_nas(X1 + 18, R[1] + 10, 0.55))
-node(X1, R[2], NW, NH, "MacBook Pro M3 Max", "edits locally · Tailscale", lambda: ill_macbook(X1 + 18, R[2] + 14, 0.55))
+node(X1, R[1], NW, NH, "MacBook Pro M3 Max", "edits locally · Tailscale", lambda: ill_macbook(X1 + 18, R[1] + 14, 0.55))
 node(X1, R[3], NW, NH, "wall outlet", "120V", lambda: (rect(X1 + 22, R[3] + 18, 46, 62, "#e9e6e0", "#bdb9b2", 1.5, 6), rect(X1 + 34, R[3] + 30, 6, 14, "#555", r=1), rect(X1 + 50, R[3] + 30, 6, 14, "#555", r=1), add(f'<circle cx="{X1 + 45}" cy="{R[3] + 58}" r="4" fill="#555"/>')))
 node(X2, R[0], NW, NH, "eero 6 (in rack)", "Wi-Fi 6 · 2 gigabit ports", lambda: ill_eero(X2 + 18, R[0] + 16, 0.8))
 node(X2, R[2], NW, NH, "HP EliteDesk · studio-svc", "planned · shelf under the eero", lambda: ill_hp(X2 + 18, R[2] + 26, 0.95), dashed=True)
