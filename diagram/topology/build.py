@@ -203,9 +203,7 @@ U = 74
 rx, rw = 150, 470             # rack outer x and width
 top = AY + 210                 # top of U8
 # top plate + future items on it
-text(rx + rw / 2, AY + 128, "TOP PLATE", "k", 12, "middle", MUT)
-rect(rx + 160, AY + 146, 150, 44, "none", GLOW, 2, 8, "6 6")
-ill_caldigit(rx + 165, AY + 152, 1.0)
+text(rx + rw / 2, AY + 168, "TOP PLATE (FREE)", "k", 12, "middle", MUT)
 add(f'<line x1="{rx}" y1="{top - 10}" x2="{rx + rw}" y2="{top - 10}" stroke="{SILVER}" stroke-width="8"/>')
 # rails
 for xx in (rx, rx + rw - 28):
@@ -246,7 +244,6 @@ for yy, a, b in labs:
     text(rx + rw + 50, yy + 20, b, "b", 15, fill=MUT)
 text(rx + rw / 2, top + 8 * U + 62, "10-inch 8U open rack · M6 threaded rails · M6 x 14mm screws", "m", 14, "middle", MUT)
 text(rx + 30, AY + 128 + 0, "", "m", 1)
-add(f'<text x="{rx + rw + 50}" y="{AY + 174}" class="b" font-size="15" fill="{GLOW}">planned: CalDigit hub on the top plate</text>')
 text(rx + rw / 2, top + 8 * U + 90, "Beside the rack: Wavlink 4-bay DAS (left) and the APC UPS", "m", 14, "middle", MUT)
 
 # photo
@@ -294,7 +291,6 @@ wire(f"M{X2 + 150},{R[0] + NH} L{X2 + 150},{R[2]}", "future")
 wire(f"M{X3 + 360},{R[0] + 75} L{X4},{R[0] + 75}", "data")
 wire(f"M{X3 + 360},{R[1] + 75} L{X4},{R[1] + 75}", "data")
 wire(f"M{X3 + 360},{R[1] + 130} L{X4 - 40},{R[1] + 130} L{X4 - 40},{R[2] + 75} L{X4},{R[2] + 75}", "usb")
-wire(f"M{X3 + 180},{R[1] + NH} L{X3 + 180},{R[2]}", "fdata")
 wire(f"M{X1 + 300},{R[3] + 75} L{X2},{R[3] + 75}", "power")
 wire(f"M{X2 + 300},{R[3] + 75} L{X3},{R[3] + 75}", "power")
 def tag(x, y, s, c=MUT, anchor="middle"):
@@ -309,7 +305,6 @@ node(X2, R[0], NW, NH, "eero 6 (in rack)", "Wi-Fi 6 · 2 gigabit ports", lambda:
 node(X2, R[2], NW, NH, "HP EliteDesk · studio-svc", "planned · shelf under the eero", lambda: ill_hp(X2 + 18, R[2] + 26, 0.95), dashed=True)
 node(X2, R[3], NW, NH, "APC BN650M1 UPS", "USB to Mac mini: safe shutdown", lambda: ill_ups(X2 + 18, R[3] + 16, 0.6))
 node(X3, R[0], 360, R[1] + NH - R[0], "Mac mini M4 · studio-hub", "always on · 192.168.5.18", lambda: (ill_macmini(X3 + 40, R[0] + 40, 1.4), [text(X3 + 22, R[0] + 190 + k * 26, t, "m", 13.5, fill=BODY) for k, t in enumerate(["hub agent · backups (planned)", "legacy-drive catalog (next)", "UPS-aware · Tailscale", "Projects + Handoff (planned)"])]), accent=True)
-node(X3, R[2], 360, NH, "CalDigit Element Hub", "planned · TB4, top plate", lambda: ill_caldigit(X3 + 18, R[2] + 26, 0.8), dashed=True)
 node(X3, R[3], 360, NH, "4-outlet PDU (in rack)", "powers Mac mini, Sabrent, eero", lambda: ill_pdu(X3 + 18, R[3] + 22, 320, 40))
 node(X4, R[0], 400, NH, "Sabrent DS-2BCR", "2 bays · CFast · SD UHS-II", lambda: ill_sabrent(X4 + 18, R[0] + 12, 0.56))
 node(X4, R[1], 400, NH, "Samsung T7 4TB · Hot", "active projects", lambda: ill_t7(X4 + 18, R[1] + 20, 0.6))
@@ -328,7 +323,6 @@ tag(X2 + 160, gy12 + 5, "eero port 2", GLOW, "start")
 tag((X3 + 360 + X4) / 2, R[0] + 52, "USB-C 10Gb/s", BODY)
 tag((X3 + 360 + X4) / 2, R[1] + 52, "USB-C 10Gb/s", BODY)
 tag(X4 - 30, (R[1] + NH + R[2]) / 2 + 30, "read-only", BODY, "start") if False else None
-tag(X3 + 190, (R[1] + NH + R[2]) / 2 + 5, "Thunderbolt 4", BODY, "start")
 tag((X1 + 300 + X2) / 2, R[3] + 52, "AC", "#b3ada6")
 tag((X2 + 300 + X3) / 2, R[3] + 52, "battery", "#b3ada6")
 
@@ -352,7 +346,7 @@ cards = [
     ("APC Back-UPS BN650M1", lambda x, y: ill_ups(x + 85, y + 30, 1.0),
      ["650VA / 360W, standby UPS", "7 outlets: 5 battery + surge, 2 surge", "USB to the Mac mini: safe shutdown", "Beside the rack (no 10\" UPS exists)", "Battery test, then maybe new battery"]),
     ("10-inch 8U rack", lambda x, y: (rect(x + 20, y + 30, 360, 50, "url(#alu)", "#7d8186", 1.5, 4), add(f'<line x1="{x + 20}" y1="{y + 116}" x2="{x + 380}" y2="{y + 116}" stroke="{SILVER}" stroke-width="8"/>')),
-     ["10-inch 8U open frame, silver", "10.45 W x 9.45 D x 16.65 H in", "Threaded M6 rails, M6 x 14mm screws", "PDU at the bottom (U1)", "Top plate: CalDigit hub later"]),
+     ["10-inch 8U open frame, silver", "10.45 W x 9.45 D x 16.65 H in", "Threaded M6 rails, M6 x 14mm screws", "PDU at the bottom (U1)", "Top plate free"]),
 ]
 cw, chh = 400, 375
 for i, (name, draw, specs) in enumerate(cards):
@@ -387,19 +381,18 @@ text(sx + 150, fy + 304, "as the restic backup disk (/srv/backup)", "b", 14, fil
 text(sx + 150, fy + 340, "NVMe can't go in this bay: SATA only", "b", 14, fill=MUT)
 tx = sx + 580
 rect(tx, fy, 520, 390, "#1a1917", "#34302d", 1.5, 14)
-text(tx + 24, fy + 44, "TO BUY", "k", 14, fill=RUST)
+text(tx + 24, fy + 44, "ON HAND · INSTALL WHEN THE HP ARRIVES", "k", 13, fill=RUST)
 ill_ram(tx + 24, fy + 64, 1.0)
 text(tx + 200, fy + 84, "PNY 32GB DDR4-2400 kit", "t", 17)
-text(tx + 200, fy + 108, "MN32GK2D42400-TB · 2 x 16GB", "b", 14, fill=BODY)
+text(tx + 200, fy + 108, "MN32GK2D42400-TB · 2 x 16GB · bought", "b", 14, fill=BODY)
 ill_m2(tx + 24, fy + 150, 0.62)
 text(tx + 200, fy + 168, "HEFIX 2230 → 2280 bracket", "t", 17)
-text(tx + 200, fy + 192, "B0H3F8DM55 · about $7 · Prime", "b", 14, fill=BODY)
-rect(tx + 24, fy + 240, 150, 40, "url(#black)", "#000", 1.5, 5)
-text(tx + 200, fy + 256, "1U HP faceplate (optional)", "t", 17)
-text(tx + 200, fy + 280, "3D-printed, black PETG", "b", 14, fill=BODY)
-ill_caldigit(tx + 24, fy + 322, 1.1)
-text(tx + 200, fy + 336, "CalDigit Element Hub", "t", 17)
-text(tx + 200, fy + 360, "Thunderbolt 4, top plate", "b", 14, fill=BODY)
+text(tx + 200, fy + 192, "holds the DATO 1TB · bought", "b", 14, fill=BODY)
+add(f'<line x1="{tx + 24}" y1="{fy + 222}" x2="{tx + 496}" y2="{fy + 222}" stroke="#34302d" stroke-width="1.5"/>')
+text(tx + 24, fy + 248, "LATER, OPTIONAL", "k", 12, fill=MUT)
+rect(tx + 24, fy + 262, 150, 32, "url(#black)", "#000", 1.5, 5)
+text(tx + 200, fy + 274, "1U HP faceplate", "t", 17)
+text(tx + 200, fy + 296, "3D-printed, black PETG", "b", 14, fill=BODY)
 
 H = CY + 940 + 70
 text(40, H - 30, "Specs from the makers' pages and our build notes. Rack heights are approximate.", "m", 14, fill=MUT)
