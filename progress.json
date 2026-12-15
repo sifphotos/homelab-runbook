@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15T15:12:08.441749Z",
- "done": 48,
+ "updated": "2026-12-15T15:34:28.664595Z",
+ "done": 49,
  "total": 222,
  "steps": {
   "p0-3": {
@@ -242,6 +242,11 @@
    "done": true,
    "notes": "Decided: private GitHub (sifphotos/hub). Marked done 2026-12-15 from the hub log, with Chad's OK.",
    "u": 1797347528441
+  },
+  "p1-3": {
+   "done": true,
+   "notes": "haltlevel 50, haltremain 10 set and read back 2026-12-15. Not tested with a real power cut.",
+   "u": 1797348868664
   }
  }
 }
