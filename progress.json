@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-06T14:36:17.908596Z",
- "done": 29,
- "total": 216,
+ "updated": "2026-12-15T15:12:08.441749Z",
+ "done": 48,
+ "total": 222,
  "steps": {
   "p0-3": {
    "done": true,
@@ -147,6 +147,101 @@
    "done": true,
    "notes": "Marked done 2026-12-06 from the hub log and Chad's Phase 1 update.",
    "u": 1796567777907
+  },
+  "p1-12": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "h-5": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "ho-1": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "ho-2": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-0e": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-1a": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-2a": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-2b": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-2c": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-2d": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-3a": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-3b": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-3c": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-4a": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-4b": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-5a": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-6a": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "hp1-6b": {
+   "done": true,
+   "notes": "Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
+  },
+  "q-3": {
+   "done": true,
+   "notes": "Decided: private GitHub (sifphotos/hub). Marked done 2026-12-15 from the hub log, with Chad's OK.",
+   "u": 1797347528441
   }
  }
 }
