@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15T15:34:28.664595Z",
- "done": 49,
+ "updated": "2026-12-20T15:19:05.578276Z",
+ "done": 58,
  "total": 222,
  "steps": {
   "p0-3": {
@@ -247,6 +247,51 @@
    "done": true,
    "notes": "haltlevel 50, haltremain 10 set and read back 2026-12-15. Not tested with a real power cut.",
    "u": 1797348868664
+  },
+  "p1-1": {
+   "done": true,
+   "notes": "Done: macOS updated to 27.2.1 on 2026-12-06 (hub log); renamed studio-hub (computer name and local hostname) on 2026-12-20.",
+   "u": 1797779945578
+  },
+  "hp1-0a": {
+   "done": true,
+   "notes": "Done 2026-12-06: macOS 27.2.1, hub rebuilt and all 8 suites passed (hub log).",
+   "u": 1797779945578
+  },
+  "p1-5": {
+   "done": true,
+   "notes": "Done 2026-12-20 with Chad: both YubiKeys (A on keychain, B kept away) on the Apple Account, with a FIDO2 PIN on each. Apple Account is the Tailscale sign-in. Google and GitHub keys not added yet.",
+   "u": 1797779945578
+  },
+  "p1-9": {
+   "done": true,
+   "notes": "Done 2026-12-20 with Chad: MacBook ed25519 key (chad-macbook) copied to studio-hub; 100-keys-only.conf in place; password login refused with Permission denied (publickey).",
+   "u": 1797779945578
+  },
+  "hp1-0c": {
+   "done": true,
+   "notes": "Same as p1-9, done 2026-12-20.",
+   "u": 1797779945578
+  },
+  "p1-8": {
+   "done": true,
+   "notes": "Done 2026-12-20 with Chad: standalone app on studio-hub, MacBook and iPhone, signed in with Sign in with Apple (key-protected). Key expiry off for studio-hub only. Manual device approval on.",
+   "u": 1797779945578
+  },
+  "hp1-0d": {
+   "done": true,
+   "notes": "Done 2026-12-20 with Chad: key expiry off for studio-hub, MagicDNS on, tailscale ping studio-hub and ssh by name work from the MacBook.",
+   "u": 1797779945578
+  },
+  "p1-10": {
+   "done": true,
+   "notes": "Done 2026-12-20 with Chad: MacBook on iPhone hotspot: ssh chadlawson@studio-hub and Screen Sharing (vnc://studio-hub) both worked.",
+   "u": 1797779945578
+  },
+  "mp-7": {
+   "done": true,
+   "notes": "Done 2026-12-16: alerts set to iMessage, test texts reached the phone (hub log).",
+   "u": 1797779945578
   }
  }
 }
